@@ -2,11 +2,11 @@
 
 ## Public URL
 
-`<YOUR_PUBLIC_URL>`
+`https://day12-agent-deployment-fkgr.onrender.com`
 
 ## Platform
 
-`<Railway | Render | Cloud Run>`
+`Render + Upstash Redis`
 
 ## Environment Variables Set
 
@@ -25,7 +25,7 @@ Không commit giá trị thật của các biến trên vào repo.
 ### PowerShell setup
 
 ```powershell
-$env:PUBLIC_URL="<YOUR_PUBLIC_URL>"
+$env:PUBLIC_URL="https://day12-agent-deployment-fkgr.onrender.com"
 $env:AGENT_API_KEY="<YOUR_API_KEY_FROM_PLATFORM>"
 $env:USER_ID="<YOUR_TEST_USER_ID>"
 $env:QUESTION="<YOUR_QUESTION>"
