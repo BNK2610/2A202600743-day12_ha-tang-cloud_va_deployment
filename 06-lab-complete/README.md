@@ -43,21 +43,22 @@ Kết hợp TẤT CẢ những gì đã học trong 1 project hoàn chỉnh.
 ## Chạy Local
 
 ```bash
-# 1. Setup
-cp .env.example .env
+# 1. Setup biến môi trường trong terminal hoặc file local không commit
+$env:AGENT_API_KEY="<your-local-api-key>"
+$env:RATE_LIMIT_PER_MINUTE="10"
+$env:MONTHLY_BUDGET_USD="10.0"
 
 # 2. Chạy với Docker Compose
-docker compose up
+docker compose up --scale agent=3
 
 # 3. Test
-curl http://localhost/health
+curl http://localhost:8080/health
 
-# 4. Lấy API key từ .env, test endpoint
-API_KEY=$(grep AGENT_API_KEY .env | cut -d= -f2)
-curl -H "X-API-Key: $API_KEY" \
-     -X POST http://localhost/ask \
+# 4. Gọi endpoint agent bằng key từ environment
+curl -H "X-API-Key: $env:AGENT_API_KEY" \
+     -X POST http://localhost:8080/ask \
      -H "Content-Type: application/json" \
-     -d '{"question": "What is deployment?"}'
+     -d "{\"user_id\":\"$env:USERNAME\",\"question\":\"$env:LAB_QUESTION\"}"
 ```
 
 ---
@@ -71,8 +72,9 @@ npm i -g @railway/cli
 # Login và deploy
 railway login
 railway init
-railway variables set OPENAI_API_KEY=sk-...
-railway variables set AGENT_API_KEY=your-secret-key
+railway variables set OPENAI_API_KEY="$env:OPENAI_API_KEY"
+railway variables set AGENT_API_KEY="$env:AGENT_API_KEY"
+railway variables set REDIS_URL="$env:REDIS_URL"
 railway up
 
 # Nhận public URL!

@@ -3,14 +3,14 @@ version: "3.9"
 services:
   agent:
     build: .
-    ports:
-      - "8000:8000"
     environment:
       - ENVIRONMENT=staging
       - APP_NAME=Production AI Agent
       - REDIS_URL=redis://redis:6379/0
-    env_file:
-      - .env.local
+      - AGENT_API_KEY=${AGENT_API_KEY:?Set AGENT_API_KEY before running docker compose}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - RATE_LIMIT_PER_MINUTE=${RATE_LIMIT_PER_MINUTE:-10}
+      - MONTHLY_BUDGET_USD=${MONTHLY_BUDGET_USD:-10.0}
     depends_on:
       redis:
         condition: service_healthy
@@ -22,6 +22,8 @@ services:
       retries: 3
       start_period: 15s
     restart: unless-stopped
+    networks:
+      - agent_net
 
   redis:
     image: redis:7-alpine
@@ -31,3 +33,20 @@ services:
       interval: 10s
       timeout: 3s
       retries: 3
+    networks:
+      - agent_net
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - agent
+    networks:
+      - agent_net
+
+networks:
+  agent_net:
+    driver: bridge
